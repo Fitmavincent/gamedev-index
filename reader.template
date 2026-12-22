@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game development field guide</title>
+<style>
+:root{color-scheme:light dark;--ink:var(--foreground,light-dark(#222c2b,#e5eee9));--soft:color-mix(in srgb,var(--muted-foreground,light-dark(#566565,#a8b5b0)) 72%,var(--ink));--line:var(--border,light-dark(#d8dfdd,#3b4546));--tone:var(--secondary,light-dark(#f2f5f4,#232c2d));--key:color-mix(in srgb,var(--success,light-dark(#0a7157,#70d6b8)) 60%,var(--ink));--round:var(--radius,9px)}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:15px/1.55 var(--font-sans,system-ui,sans-serif)}
+main{width:min(100%,1060px);margin:0 auto;padding:24px 18px 18px}
+button,input,select{font:inherit;color:inherit;background:transparent}button,select{cursor:pointer}button,input,select,.lookup{border:1px solid var(--line);border-radius:var(--round)}
+button:hover,a:hover,select:hover{color:var(--key)}button:focus-visible,select:focus-visible,a:focus-visible,.lookup:focus-within{outline:2px solid var(--key);outline-offset:2px}
+button{padding:6px 10px;font-size:13px;font-weight:550}button:disabled{opacity:.5}
+.lookup,.tabs,.bar,.meta,.foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lookup{flex-wrap:nowrap;padding:7px 12px;gap:11px}
+input{border:0;outline:0;flex:1;min-width:0;font-size:16px}
+.lookup svg{width:19px;color:var(--key)}
+.tabs{gap:5px;margin:10px 0 14px}.tabs button{border:1px solid transparent;border-radius:100px;color:var(--soft);padding:5px 11px}
+.tabs button[aria-pressed=true]{border-color:var(--line);background:var(--tone);color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(193px,29%) minmax(0,1fr);gap:clamp(17px,3vw,36px);border-top:1px solid var(--line);padding-top:16px}
+aside{border-right:1px solid var(--line);padding-right:12px}
+small,.meta,.foot,select{font-size:12px;color:var(--soft)}#count{display:block;padding:0 10px 10px}
+#matches{overflow:auto;max-height:540px;scrollbar-width:thin}
+#matches button{display:block;width:100%;text-align:left;border:0;font-size:14px;font-weight:540;line-height:1.35;padding:10px 11px;margin-bottom:3px}
+#matches button small{display:block;color:var(--soft);font-weight:430;font-size:11px;margin-top:4px}
+#matches button[aria-current=true]{background:var(--tone);box-shadow:inset 3px 0 var(--key)}
+#matches button[aria-current=true] small,.type{color:var(--key)}
+
+h1{font:600 clamp(22px,4vw,34px)/1.2 Georgia,serif;margin:0 0 18px}
+.filters{display:grid;grid-template-columns:2fr 1.45fr 1fr auto;gap:8px}
+select{width:100%;min-width:0;padding:8px;font-size:14px}
+@media(max-width:820px){.filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.lookup{grid-column:1/-1}}
+
+article:focus-visible{outline:1px solid var(--key);outline-offset:3px}article{max-width:72ch;overflow-wrap:anywhere;max-height:576px;overflow:auto;padding-right:10px;scrollbar-width:thin}
+@media(min-width:900px){article{max-height:760px}#matches{max-height:700px}}
+h2{font:600 clamp(23px,3.6vw,33px)/1.14 Georgia,serif;letter-spacing:-.025em;margin:12px 0 10px;text-wrap:balance}
+h3{font-size:16px;margin:21px 0 6px}p,ul,ol{margin:0 0 12px}ol,ul{padding-left:21px}li{margin:0 0 7px}li::marker{color:var(--key)}
+#intro{color:var(--soft);font-size:15px}a{color:var(--key);text-underline-offset:3px}
+.bar{margin:14px 0}.bar button:first-child{background:var(--tone)}
+.meta{gap:7px}.type{text-transform:uppercase;font-weight:650;letter-spacing:.08em;font-size:11px}
+code,pre,.foot{font-family:var(--font-mono,ui-monospace,monospace);font-size:13px}
+code{background:var(--tone);border-radius:4px;padding:1px 3px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code-background,var(--tone));border-radius:var(--round);padding:16px;margin:9px 0;line-height:1.55}
+.foot{border-top:1px solid var(--line);font-size:11px;padding-top:13px;margin-top:19px;justify-content:space-between}
+#status{font-size:12px;color:var(--key)}#manual{width:100%;min-height:180px}
+[hidden]{display:none!important}
+@media(max-width:625px){
+.grid{grid-template-columns:1fr;padding-top:10px;gap:12px}aside{padding:0;border:0;border-bottom:1px solid var(--line);padding-bottom:10px}
+#matches{max-height:155px}#matches button{padding:7px 10px}#matches button small{display:block;margin-left:0}#count{padding:0 0 6px}
+.tabs{gap:2px}.tabs button{padding:5px 8px;font-size:12px}.lookup{padding:8px}#topic{font-size:14px}
+}
+@media print{.lookup,aside,.tabs,.bar{display:none}.grid{display:block;border:0}}
+</style>
+</head>
+<body>
+<main aria-label="Game development field guide">
+<h1>Game development field guide</h1>
+<div class="filters">
+<div class="lookup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+<input id="q" type="search" aria-label="Search all notes and resources" placeholder="Search tasks, tools and prompts" autocomplete="off"></div>
+<select id="topic" aria-label="Topic"></select>
+<select id="tech" aria-label="Technology"></select>
+<button id="clear">Reset</button>
+</div>
+<nav class="tabs" aria-label="Filter by type"></nav>
+<div class="grid">
+<aside><small id="count" aria-live="polite"></small><div id="matches"></div></aside>
+<article tabindex="0" aria-label="Selected entry">
+<div class="meta"><span id="kind" class="type"></span><span id="info"></span></div>
+<h2 id="heading"></h2><p id="intro"></p>
+<div class="bar"><button id="copy">Copy note</button><button id="extra">Copy prompt</button><span role="status" id="status"></span></div>
+<textarea hidden readonly id="manual" aria-label="Select and copy this text"></textarea>
+<section id="body"></section>
+<div class="foot"><span id="file"></span><span id="due"></span></div>
+</article>
+</div>
+</main>
+<script>
+const topics=__TOPICS__;
+const entries=__DATA__;
+const tech=document.getElementById('tech');
+const el=id=>document.getElementById(id), q=el('q'), topic=el('topic'), list=el('matches');
+const categories={'All':[], 'Reading':['Reading'], 'Build':['Workflow','Architecture','Test'], 'Prompts':['Prompt'], 'Resources':['Resource'], 'Upkeep':['Guide']};
+let category='All', selected=null;
+const today=new Date().toLocaleDateString('sv-SE');
+const normal=s=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'');
+const add=(parent,tag,s)=>{const element=document.createElement(tag);element.textContent=s;parent.append(element);return element};
+for(const name of Object.keys(categories)){
+ const b=add(document.querySelector('.tabs'),'button',name);
+ b.onclick=()=>{category=name;refresh()};
+}
+topic.add(new Option('All topics',''));
+for(const id of new Set(entries.map(d=>d.topic)))topic.add(new Option(topics[id],id));
+tech.add(new Option('All technologies',''));
+for(const name of [...new Set(entries.flatMap(d=>d.tech))].sort((a,b)=>a.localeCompare(b)))tech.add(new Option(name,name));
+function show(d){
+ selected=d;
+ document.querySelector('article').scrollTop=0;
+ for(const b of list.children)b.setAttribute('aria-current',String(b.dataset.key===d.id));
+ el('kind').textContent=[d.kind,...d.tech].join(' · ');
+ el('info').textContent='·  '+d.status+'  ·  Checked '+d.checked;
+ el('heading').textContent=d.title;
+ el('intro').textContent=d.summary;
+ el('body').innerHTML=d.html;
+ el('file').textContent=d.path;
+ el('due').textContent=(today>=d.due?'Review overdue · ':'Review by ')+d.due;
+ el('extra').hidden=!(d.prompt||d.url);
+ el('extra').textContent=d.url?'Copy URL':'Copy prompt';
+ el('copy').textContent=d.url?'Copy entry':'Copy note';
+ el('status').textContent='';el('manual').hidden=true;
+}
+const tokenize=s=>normal(s).replaceAll('a*','astar').replaceAll('three.js','threejs').match(/[\p{L}\p{N}_]+(?:\.[\p{L}\p{N}_]+)*/gu)||[];
+const stop=new Set('a an the to how for in i of and my is on with'.split(' '));
+function refresh(id){
+ const words=[...new Set(tokenize(q.value))].filter(w=>!stop.has(w));
+ for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-pressed',String(category===b.textContent));
+ const phrase=normal(q.value.trim());
+ const topicQuery=Object.hasOwn(topics,phrase);
+ const score=d=>topicQuery?Number(d.topic===phrase):words.reduce((a,w)=>{
+  const best=Math.max(0,...[d.id,d.title,d.tech.join(' '),d.tags,d.summary,d.topic,d.kind,d.search].map((field,i)=>{
+   const tokens=tokenize(field);
+   if(tokens.includes(w))return [12,9,8,6,d.url?8:4,4,3,1][i];
+   return w.length>=3&&tokens.some(t=>t.includes(w))?1:0;
+  }));
+  return a+(best?best+10:0);
+ },words.length>1&&[d.title,d.tags].some(s=>normal(s).includes(phrase))?8:0);
+ const hits=entries.filter(d=>(category==='All'||categories[category].includes(d.kind)||category==='Upkeep'&&d.id==='capture')
+   &&(!topic.value||topic.value===d.topic)&&(!tech.value||d.tech.includes(tech.value)))
+ .map(d=>[d,score(d)]).filter(pair=>!phrase||pair[1]>0).sort((a,b)=>b[1]-a[1]).map(pair=>pair[0]);
+ el('count').textContent=hits.length?hits.length+(hits.length===1?' match':' entries'):'No match. Try a shorter term.';
+ list.replaceChildren();
+ const current=hits.find(d=>d.id===id)||hits[0];
+ document.querySelector('article').hidden=!current;
+ for(const d of hits){
+  const b=add(list,'button',d.title);
+  b.dataset.key=d.id;add(b,'small',topics[d.topic]+' · '+(d.url?'Lead':d.kind));
+  b.onclick=()=>show(d);
+ }
+ list.scrollTop=0;
+ if(current){show(current);const active=list.querySelector('[aria-current=true]');if(id)list.scrollTop=active.getBoundingClientRect().top-list.getBoundingClientRect().top}
+}
+function jump(id){
+ category=id==='resources'?'Resources':'All';topic.value='';tech.value='';q.value='';refresh(id);
+}
+el('body').addEventListener('click',e=>{
+ const link=e.target.closest('a[href^="#"]');
+ if(link){e.preventDefault();jump(link.hash.slice(1));document.querySelector('main').scrollIntoView()}
+});
+q.oninput=tech.onchange=topic.onchange=()=>refresh();
+el('clear').onclick=()=>jump('');
+async function copy(text){
+ try{await navigator.clipboard.writeText(text);el('status').textContent='Copied'}
+ catch{const field=el('manual');field.hidden=false;field.value=text;field.focus();field.select();el('status').textContent='Selected for manual copy'}
+}
+el('copy').onclick=()=>copy(selected.markdown+'\n\n'+selected.status+' · Checked '+selected.checked+' · Review by '+selected.due);
+el('extra').onclick=()=>copy(selected.prompt||selected.url);
+jump(location.hash.slice(1));
+</script>
+</body></html>

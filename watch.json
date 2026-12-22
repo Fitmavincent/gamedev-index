@@ -1,0 +1,46 @@
+{
+  "cayden970207/nb3-pixel-character-craft": {
+    "branch": "main",
+    "commit": "519beae0b306bdc26e19b371b8ad16fd8456d641",
+    "notes": [
+      "characters",
+      "sprite-prompt",
+      "sample",
+      "pixel-workflows"
+    ]
+  },
+  "cayden970207/nb3-pixel-scene-craft": {
+    "branch": "main",
+    "commit": "c5da87229702036492d5e3a6bd94b1c096e97d93",
+    "notes": [
+      "scenes",
+      "scene-prompt",
+      "layers",
+      "pixel-workflows"
+    ]
+  },
+  "cayden970207/pixel-water-and-25d-layers": {
+    "branch": "main",
+    "commit": "d6106a27308fcb06f6b93765408a9f91769f115f",
+    "notes": [
+      "layers"
+    ]
+  },
+  "cayden970207/pixel-barista": {
+    "branch": "main",
+    "commit": "199f52b844e1d39b1bfe1094d8f8d087e41bd614",
+    "notes": [
+      "pixel-workflows"
+    ]
+  },
+  "mirli-ai/soundbox": {
+    "branch": "main",
+    "commit": "6f5e0f93debad73c66fd0b8e68ad74861dbe50ac",
+    "notes": [
+      "mirli",
+      "audio-qa",
+      "music-loops",
+      "sound-pass"
+    ]
+  }
+}
