@@ -42,5 +42,12 @@
       "music-loops",
       "sound-pass"
     ]
+  },
+  "opengamehq/game-ui-database": {
+    "branch": "main",
+    "commit": "0c4c310a10236f15610d1aed2960c2b1ca4a3657",
+    "notes": [
+      "opengame"
+    ]
   }
 }
